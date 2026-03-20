@@ -1,0 +1,110 @@
+import core.string
+
+fn is_probably_html(source: string) -> bool {
+    if contains(source, "<html") {
+        true
+    } else {
+        if contains(source, "<!doctype html") {
+            true
+        } else {
+            if contains(source, "<body") {
+                true
+            } else {
+                if contains(source, "<head") {
+                    true
+                } else {
+                    contains(source, "</html>")
+                }
+            }
+        }
+    }
+}
+
+fn contains_script_tag(source: string) -> bool {
+    contains(source, "<script")
+}
+
+fn contains_form_tag(source: string) -> bool {
+    contains(source, "<form")
+}
+
+fn contains_inline_event_handler(source: string) -> bool {
+    if contains(source, "onclick=") {
+        true
+    } else {
+        if contains(source, "onload=") {
+            true
+        } else {
+            if contains(source, "onerror=") {
+                true
+            } else {
+                if contains(source, "oninput=") {
+                    true
+                } else {
+                    contains(source, "onsubmit=")
+                }
+            }
+        }
+    }
+}
+
+fn contains_javascript_url(source: string) -> bool {
+    contains(source, "javascript:")
+}
+
+fn count_char(source: string, code: int) -> int {
+    count_char_from(source, code, 0, 0)
+}
+
+fn count_angle_brackets(source: string) -> int {
+    count_char(source, 60) + count_char(source, 62)
+}
+
+priv fn count_char_from(source: string, code: int, index: int, count: int) -> int {
+    if index - len(source) >= 0 {
+        count
+    } else {
+        let next = if byte_at(source, index) - code == 0 {
+            count + 1
+        } else {
+            count
+        }
+        count_char_from(source, code, index + 1, next)
+    }
+}
+
+priv fn contains(value: string, needle: string) -> bool {
+    if len(needle) == 0 {
+        true
+    } else {
+        if len(value) < len(needle) {
+            false
+        } else {
+            contains_from(value, needle, 0)
+        }
+    }
+}
+
+priv fn contains_from(value: string, needle: string, index: int) -> bool {
+    if index + len(needle) - len(value) > 0 {
+        false
+    } else {
+        if starts_with_at(value, needle, index, 0) {
+            true
+        } else {
+            contains_from(value, needle, index + 1)
+        }
+    }
+}
+
+priv fn starts_with_at(value: string, needle: string, offset: int, index: int) -> bool {
+    if index - len(needle) >= 0 {
+        true
+    } else {
+        if byte_at(value, offset + index) - byte_at(needle, index) == 0 {
+            starts_with_at(value, needle, offset, index + 1)
+        } else {
+            false
+        }
+    }
+}
